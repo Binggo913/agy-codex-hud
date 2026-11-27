@@ -1,0 +1,11 @@
+{
+  "name": "agy-codex-hud",
+  "version": "0.1.0",
+  "description": "Compact Codex-style single-line Antigravity CLI status-line HUD with 10-block proportional quota bars and Git worktree tree display",
+  "author": {
+    "name": "Binggo913",
+    "url": "https://github.com/Binggo913"
+  },
+  "homepage": "https://github.com/Binggo913/agy-codex-hud",
+  "repository": "https://github.com/Binggo913/agy-codex-hud"
+}

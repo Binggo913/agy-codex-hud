@@ -1,0 +1,16 @@
+{
+  "show_model": true,
+  "show_progress_bar": true,
+  "multiline": false,
+  "color": true,
+  "debug": false,
+  "show_git_branch": true,
+  "show_cwd": true,
+  "show_agent_state": false,
+  "show_cost": true,
+  "show_title": true,
+  "show_mode": true,
+  "show_icons": false,
+  "context_value": "percent",
+  "usage_value": "remaining"
+}

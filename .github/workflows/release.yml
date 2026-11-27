@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check bundle syntax
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Smoke test bundle
+        run: |
+          node --check dist/agy-codex-hud.js
+          node dist/agy-codex-hud.js version
+
+      - name: Package clean plugin archive
+        run: sh scripts/package_release.sh release
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/agy-codex-hud.tar.gz
+            release/agy-codex-hud.zip
+          generate_release_notes: true
