@@ -11,6 +11,7 @@ trap 'rm -rf "$STAGE_PARENT"' EXIT
 STAGE="$STAGE_PARENT/$PKG_NAME"
 
 mkdir -p "$STAGE/hooks" "$STAGE/dist" "$OUT_DIR"
+OUT_DIR=$(CDPATH= cd -- "$OUT_DIR" && pwd)
 
 cp "$REPO_ROOT/plugin.json" \
    "$REPO_ROOT/config.example.json" \
