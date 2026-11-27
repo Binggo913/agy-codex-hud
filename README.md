@@ -4,6 +4,10 @@
 
 A compact, Codex-inspired **single-line status-line HUD plugin** for the **Google Antigravity CLI (`agy`)**, derived from [`franksde/agy-hud`](https://github.com/franksde/agy-hud).
 
+![agy-codex-hud preview](docs/hud-preview.png)
+
+Inside a Git repository / worktree, the active branch or worktree is shown automatically as `tree: <branch>` or `tree: <worktree>(<branch>)`:
+
 ```text
 Auto · 4 Neon High · ~/project/cgat · Continue task · tree: master · Context 52% left · 5h ▮▮▮▮▮▮▮▯▯▯ 67% (4h 38m ↻) · 7d ▮▮▮▮▯▯▯▯▯▯ 35% (5d 21h ↻)
 ```

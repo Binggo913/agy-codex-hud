@@ -4,6 +4,10 @@
 
 一个面向 **Google Antigravity CLI (`agy`)** 的 **Codex 风格极简单行状态栏 HUD 插件**，基于 [`franksde/agy-hud`](https://github.com/franksde/agy-hud) 二次定制，安装后**零配置开箱即用**。
 
+![agy-codex-hud 状态栏预览](docs/hud-preview.png)
+
+在 Git 仓库或 Worktree 目录下，还会自动展示 `tree: <branch>` 或 `tree: <worktree>(<branch>)`：
+
 ```text
 Auto · 4 Neon High · ~/project/cgat · 继续当前任务 · tree: master · Context 52% left · 5h ▮▮▮▮▮▮▮▯▯▯ 67% (4h 38m ↻) · 7d ▮▮▮▮▯▯▯▯▯▯ 35% (5d 21h ↻)
 ```
