@@ -1,6 +1,6 @@
 {
   "name": "agy-codex-hud",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Compact Codex-style single-line Antigravity CLI status-line HUD with 7 color themes, sandbox badge, 10-block proportional quota bars, and Git worktree display",
   "author": {
     "name": "Binggo913",

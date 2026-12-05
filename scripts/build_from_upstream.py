@@ -614,26 +614,24 @@ function handlePreInvocationHook(rawStdin) {
   try {
     const saved = saveThemeConfig(arg, cfg);
     const shortPath = saved.path.startsWith(import_node_os2.default.homedir() + "/") ? `~${saved.path.slice(import_node_os2.default.homedir().length)}` : saved.path;
-    const msg = `HUD theme switched: \\`${prevTheme}\\` → **\\`${saved.theme}\\`** (\\`${shortPath}\\`, 0-token local switch).`;
+    const msg = `HUD theme switched: ${prevTheme} -> ${saved.theme} (${shortPath})`;
     return JSON.stringify({
       injectSteps: [
         {
           systemMessage: {
-            systemMessage: "",
-            metadata: { user_markdown: msg }
+            systemMessage: msg
           }
         }
       ],
       terminationBehavior: "terminate"
     });
   } catch (err) {
-    const msg = `${err?.message || err}\\n\\nUsage: \\`/hud-theme n\\` (next) or \\`/hud-theme <${HUD_THEME_NAMES.join("|")}>\\``;
+    const msg = `${err?.message || err} — Usage: /hud-theme n | /hud-theme <${HUD_THEME_NAMES.join("|")}>`;
     return JSON.stringify({
       injectSteps: [
         {
           systemMessage: {
-            systemMessage: "",
-            metadata: { user_markdown: msg }
+            systemMessage: msg
           }
         }
       ],
@@ -844,7 +842,7 @@ NEW_VERSION_BRANCH = '''  if (command === "version" || command === "--version" |
   }'''
 
 EXACT_REBRANDS = [
-    ("version", 'var version = "0.1.19";', 'var version = "0.3.1";'),
+    ("version", 'var version = "0.1.19";', 'var version = "0.3.2";'),
     ("probe symbol", 'Symbol("agy-hud.probeAuthRejected")', 'Symbol("agy-codex-hud.probeAuthRejected")'),
     ("scratch prefix", 'var scratchPrefix = "agy-hud-usage-";', 'var scratchPrefix = "agy-codex-hud-usage-";'),
     ("plugin list lookup", 'item?.name === "agy-hud"', 'item?.name === "agy-codex-hud"'),
