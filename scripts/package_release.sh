@@ -14,6 +14,7 @@ mkdir -p "$STAGE/hooks" "$STAGE/dist" "$STAGE/docs" "$STAGE/skills/hud-theme" "$
 OUT_DIR=$(CDPATH= cd -- "$OUT_DIR" && pwd)
 
 cp "$REPO_ROOT/plugin.json" \
+   "$REPO_ROOT/hooks.json" \
    "$REPO_ROOT/config.example.json" \
    "$REPO_ROOT/README.md" \
    "$REPO_ROOT/README.zh-CN.md" \
@@ -21,8 +22,8 @@ cp "$REPO_ROOT/plugin.json" \
    "$REPO_ROOT/THIRD_PARTY_NOTICES.md" \
    "$STAGE/"
 
-cp "$REPO_ROOT/hooks/status-line.sh" "$REPO_ROOT/hooks/status-line.cmd" "$STAGE/hooks/"
-chmod 0755 "$STAGE/hooks/status-line.sh"
+cp "$REPO_ROOT/hooks/status-line.sh" "$REPO_ROOT/hooks/status-line.cmd" "$REPO_ROOT/hooks/theme-hook.sh" "$STAGE/hooks/"
+chmod 0755 "$STAGE/hooks/status-line.sh" "$STAGE/hooks/theme-hook.sh"
 cp "$REPO_ROOT/dist/agy-codex-hud.js" "$STAGE/dist/"
 cp "$REPO_ROOT/docs/hud-preview.png" "$STAGE/docs/"
 cp "$REPO_ROOT/skills/hud-theme/SKILL.md" "$STAGE/skills/hud-theme/"

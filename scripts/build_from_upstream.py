@@ -558,10 +558,24 @@ function renderThemeGallery(activeConfig) {
   lines.push('Quick switch: node <plugin>/dist/agy-codex-hud.js theme  (or set-theme <name>)');
   return lines.join("\\n");
 }
-function saveThemeConfig(themeName) {
-  const normalized = String(themeName || "").trim().toLowerCase();
+function resolveRequestedTheme(rawArg, activeConfig) {
+  const normalized = String(rawArg || "").trim().toLowerCase();
+  if (normalized === "n" || normalized === "next") {
+    const cur = resolveThemeName(activeConfig);
+    const curIdx = Math.max(0, HUD_THEME_NAMES.indexOf(cur));
+    return HUD_THEME_NAMES[(curIdx + 1) % HUD_THEME_NAMES.length];
+  }
+  if (normalized === "p" || normalized === "prev") {
+    const cur = resolveThemeName(activeConfig);
+    const curIdx = Math.max(0, HUD_THEME_NAMES.indexOf(cur));
+    return HUD_THEME_NAMES[(curIdx - 1 + HUD_THEME_NAMES.length) % HUD_THEME_NAMES.length];
+  }
+  return normalized;
+}
+function saveThemeConfig(themeName, activeConfig) {
+  const normalized = resolveRequestedTheme(themeName, activeConfig ?? loadFromPaths(configPaths()));
   if (!Object.prototype.hasOwnProperty.call(HUD_THEMES, normalized)) {
-    throw new Error(`Unknown theme "${themeName}". Supported: ${HUD_THEME_NAMES.join(", ")}`);
+    throw new Error(`Unknown theme "${themeName}". Supported: n, p, ${HUD_THEME_NAMES.join(", ")}`);
   }
   const target = (process.env.AGY_HUD_CONFIG || "").trim() || userConfigPath();
   if (!target) {
@@ -580,6 +594,52 @@ function saveThemeConfig(themeName) {
   import_node_fs5.default.mkdirSync(import_node_path4.default.dirname(target), { recursive: true });
   import_node_fs5.default.writeFileSync(target, `${JSON.stringify(obj, null, 2)}\\n`, "utf8");
   return { theme: normalized, path: target };
+}
+function handlePreInvocationHook(rawStdin) {
+  if (!rawStdin || rawStdin.trim() === "") return "{}";
+  let payload;
+  try {
+    payload = JSON.parse(rawStdin);
+  } catch {
+    return "{}";
+  }
+  const userInput = typeof payload?.lastUserInput === "string" ? payload.lastUserInput.trim() : "";
+  const match = userInput.match(/^\\/(?:agy-codex-hud:)?hud-theme(?:\\s+([a-z0-9-]+))?\\s*$/i);
+  if (!match || !match[1]) {
+    return "{}";
+  }
+  const arg = match[1].toLowerCase();
+  const cfg = loadFromPaths(configPaths());
+  const prevTheme = resolveThemeName(cfg);
+  try {
+    const saved = saveThemeConfig(arg, cfg);
+    const shortPath = saved.path.startsWith(import_node_os2.default.homedir() + "/") ? `~${saved.path.slice(import_node_os2.default.homedir().length)}` : saved.path;
+    const msg = `HUD theme switched: \\`${prevTheme}\\` → **\\`${saved.theme}\\`** (\\`${shortPath}\\`, 0-token local switch).`;
+    return JSON.stringify({
+      injectSteps: [
+        {
+          systemMessage: {
+            systemMessage: "",
+            metadata: { user_markdown: msg }
+          }
+        }
+      ],
+      terminationBehavior: "terminate"
+    });
+  } catch (err) {
+    const msg = `${err?.message || err}\\n\\nUsage: \\`/hud-theme n\\` (next) or \\`/hud-theme <${HUD_THEME_NAMES.join("|")}>\\``;
+    return JSON.stringify({
+      injectSteps: [
+        {
+          systemMessage: {
+            systemMessage: "",
+            metadata: { user_markdown: msg }
+          }
+        }
+      ],
+      terminationBehavior: "terminate"
+    });
+  }
 }
 function runInteractiveThemePicker(activeConfig, stdout, stderr) {
   const activeName = resolveThemeName(activeConfig);
@@ -758,11 +818,17 @@ NEW_VERSION_BRANCH = '''  if (command === "version" || command === "--version" |
       return 1;
     }
   }
+  if (command === "hook-pre-invocation") {
+    const raw = await readStdin(deps.stdin ?? process.stdin, deps.stdinTimeoutMs ?? stdinTimeoutMs);
+    stdout(`${handlePreInvocationHook(raw)}
+`);
+    return 0;
+  }
   if (command === "theme") {
     const cfg = loadFromPaths(configPaths());
     if (args[1]) {
       try {
-        const saved = saveThemeConfig(args[1]);
+        const saved = saveThemeConfig(args[1], cfg);
         stdout(`Theme set to ${saved.theme} (${saved.path})
 `);
         stdout(`${renderThemePreviewLine(cfg, saved.theme, process.stdout?.columns || 160)}
@@ -778,7 +844,7 @@ NEW_VERSION_BRANCH = '''  if (command === "version" || command === "--version" |
   }'''
 
 EXACT_REBRANDS = [
-    ("version", 'var version = "0.1.19";', 'var version = "0.3.0";'),
+    ("version", 'var version = "0.1.19";', 'var version = "0.3.1";'),
     ("probe symbol", 'Symbol("agy-hud.probeAuthRejected")', 'Symbol("agy-codex-hud.probeAuthRejected")'),
     ("scratch prefix", 'var scratchPrefix = "agy-hud-usage-";', 'var scratchPrefix = "agy-codex-hud-usage-";'),
     ("plugin list lookup", 'item?.name === "agy-hud"', 'item?.name === "agy-codex-hud"'),

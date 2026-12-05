@@ -84,15 +84,18 @@ Works out of the box without any config file. To customize, create `~/.config/ag
 
 ### Color Themes & Quick Switching
 
-**Option 1 — Inside `agy` via `/hud-theme` (Bundled Skill):**
-Type `/hud-theme` in your `agy` prompt to open an interactive `↑`/`↓` + `Enter` theme selector, or switch directly with `/hud-theme nord`.
+**Option 1 — Instant 0-token switch inside `agy` (`PreInvocation` hook):**
+- `/agy-codex-hud:hud-theme n` (or `/hud-theme n` if linked globally) — cycles to the next theme locally with **0 model thinking / 0 tokens** (`p` for previous).
+- `/agy-codex-hud:hud-theme nord` — switches directly to any named theme locally with **0 model thinking**.
+- `/agy-codex-hud:hud-theme` (no argument) — opens the interactive `↑`/`↓` + `Enter` selector via the bundled Skill.
 
 **Option 2 — Zero-latency interactive terminal picker (`↑`/`↓` + `Enter`):**
 ```sh
 node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js theme
 ```
-Or set directly / print the static preview gallery:
+Or cycle / set directly / print the static preview gallery:
 ```sh
+node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js set-theme n
 node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js set-theme catppuccin
 node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js themes
 ```
