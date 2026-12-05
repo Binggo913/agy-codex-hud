@@ -15,7 +15,8 @@ Auto · 4 Neon High · ~/project/cgat · 继续当前任务 · tree: master · C
 ## 特性亮点
 
 - **Codex 极简单行风格**：统一使用柔和中点 `·` 分隔，开箱即单行，无需额外配置。
-- **左置模式、精简冗余**：`Auto` / `Plan` / `Accept Edits` 放最左侧，默认隐藏 `Pro` 徽标与 `Idle` 状态。
+- **左置执行模式与沙箱权限**：`Auto` / `Plan` / `Accept Edits`（可用 `Shift+Tab` 切换）与终端沙箱状态（`Sandbox` / `Full Access`）放最左侧，默认隐藏 `Pro` 徽标与 `Idle` 状态。
+- **7 套内置 24-bit TrueColor 配色主题**：`codex`（默认）、`catppuccin`、`tokyo-night`、`nord`、`gruvbox`、`mono`、`light`，支持 `config.json` 或 `AGY_HUD_THEME` 一键切换，并内置 `themes` 命令在终端实时预览。
 - **完整可读路径**：家目录自动缩写为 `~`（如 `~/project/cgat`、`/mnt/d/desktop/cgat`），窄终端依次平滑缩略为 `…/parent/dir` → 目录名。
 - **会话名与 Git Worktree 优先展示**：显示当前会话标题（`conversation_title`）；普通仓库显示 `tree: <branch>`，Git Worktree 下显示 `tree: <worktree>(<branch>)`。
 - **剩余上下文显示**：改为直观的 `Context xx% left`，低余量自动橙/红预警。
@@ -66,15 +67,17 @@ agy plugin install .\agy-codex-hud
 
 执行后立即生效，无需重启 CLI。
 
-## 个性化配置（可选）
+## 个性化配置与配色主题（可选）
 
 不写任何配置文件即可直接获得上述默认效果。如需微调，可创建 `~/.config/agy-codex-hud/config.json`（参考 [`config.example.json`](config.example.json)）：
 
 ```json
 {
+  "theme": "codex",
   "multiline": false,
   "show_agent_state": false,
   "show_mode": true,
+  "show_sandbox": true,
   "show_git_branch": true,
   "show_title": true,
   "show_icons": false,
@@ -82,6 +85,27 @@ agy plugin install .\agy-codex-hud
 }
 ```
 
+### 预设配色主题
+
+在终端直接预览全部 7 套主题的实时真彩色效果：
+
+```sh
+node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js themes
+```
+
+| 主题名 | 风格说明 |
+| --- | --- |
+| `codex` *(默认)* | 暖金、草绿、清爽青与克制蓝（Codex 极简风） |
+| `catppuccin` | Catppuccin Mocha 柔和马卡龙暗色系 |
+| `tokyo-night` | 深邃蓝紫与霓虹亮色点缀 |
+| `nord` | 低饱和北欧冰蓝护眼冷色调 |
+| `gruvbox` | 复古暖暗色调 |
+| `mono` | 极简灰阶，仅在上下文/配额低于 25% 预警时亮橙/红 |
+| `light` | 专为浅色/白色背景终端调校的高对比配色 |
+
+也可用环境变量 `AGY_HUD_THEME=catppuccin` 临时覆盖主题。
+
+- 想要隐藏 `Sandbox` / `Full Access` 沙箱标签：设 `"show_sandbox": false`。
 - 想要显示 Nerd Font 图标（模型/目录/分支）：设 `"show_icons": true`。
 - 想要显示 `Idle` / `Working` 状态：设 `"show_agent_state": true`。
 - 想要切换回两行模式：设 `"multiline": true`。

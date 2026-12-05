@@ -15,7 +15,8 @@ Auto · 4 Neon High · ~/project/cgat · Continue task · tree: master · Contex
 ## Highlights
 
 - **Codex-style minimalist single line** with soft dot separators (`·`), zero configuration needed out of the box.
-- **Mode first, clutter removed**: Places execution mode (`Auto` / `Plan` / `Accept Edits`) on the far left; omits `Pro` badge and `Idle` state by default.
+- **Mode & sandbox permission status first**: Places execution mode (`Auto` / `Plan` / `Accept Edits`, cycled via `Shift+Tab`) and terminal sandbox status (`Sandbox` / `Full Access`) on the far left; omits `Pro` badge and `Idle` state by default.
+- **7 built-in 24-bit TrueColor themes**: `codex` (default), `catppuccin`, `tokyo-night`, `nord`, `gruvbox`, `mono`, and `light` — switchable via `config.json` or `AGY_HUD_THEME`, with a built-in live terminal preview command (`themes`).
 - **Readable workspace paths**: Shows `~`-shortened paths (e.g. `~/project/cgat` or `/mnt/d/desktop/cgat`) with progressive narrowing on tighter terminals.
 - **Conversation title & Git `tree:` display**: Shows active conversation title (`conversation_title`), and displays `tree: <worktree>(<branch>)` inside linked Git worktrees or `tree: <branch>` in normal repositories.
 - **Remaining Context**: Displays `Context xx% left` with automatic low-context color warnings.
@@ -63,15 +64,17 @@ Inside your interactive `agy` session, run:
 /statusline %USERPROFILE%\.gemini\config\plugins\agy-codex-hud\hooks\status-line.cmd
 ```
 
-## Configuration (Optional)
+## Configuration & Themes (Optional)
 
 Works out of the box without any config file. To customize, create `~/.config/agy-codex-hud/config.json` (see [`config.example.json`](config.example.json)):
 
 ```json
 {
+  "theme": "codex",
   "multiline": false,
   "show_agent_state": false,
   "show_mode": true,
+  "show_sandbox": true,
   "show_git_branch": true,
   "show_title": true,
   "show_icons": false,
@@ -79,6 +82,27 @@ Works out of the box without any config file. To customize, create `~/.config/ag
 }
 ```
 
+### Color Themes
+
+Preview all 7 built-in themes live in your terminal:
+
+```sh
+node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js themes
+```
+
+| Theme | Style |
+| --- | --- |
+| `codex` *(default)* | Warm gold, soft green, crisp cyan, restrained blue (Codex-inspired) |
+| `catppuccin` | Catppuccin Mocha pastel dark palette |
+| `tokyo-night` | Deep indigo/violet with neon accents |
+| `nord` | Low-saturation Arctic cool tones |
+| `gruvbox` | Warm retro dark palette |
+| `mono` | Calm monochrome gray, highlighting only low-quota/context warnings |
+| `light` | High-contrast palette tuned for light/white terminal backgrounds |
+
+You can also override the theme temporarily via `AGY_HUD_THEME=catppuccin`.
+
+- Set `"show_sandbox": false` to hide the `Sandbox` / `Full Access` badge.
 - Set `"show_icons": true` if you want Nerd Font icons (`` / `` / ``) restored.
 - Set `"show_agent_state": true` to display `Idle` / `Working` / `Tool` states.
 - Set `"multiline": true` to switch back to a two-line layout.
