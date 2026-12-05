@@ -10,7 +10,7 @@ STAGE_PARENT=$(mktemp -d)
 trap 'rm -rf "$STAGE_PARENT"' EXIT
 STAGE="$STAGE_PARENT/$PKG_NAME"
 
-mkdir -p "$STAGE/hooks" "$STAGE/dist" "$STAGE/docs" "$OUT_DIR"
+mkdir -p "$STAGE/hooks" "$STAGE/dist" "$STAGE/docs" "$STAGE/skills/hud-theme" "$OUT_DIR"
 OUT_DIR=$(CDPATH= cd -- "$OUT_DIR" && pwd)
 
 cp "$REPO_ROOT/plugin.json" \
@@ -25,6 +25,7 @@ cp "$REPO_ROOT/hooks/status-line.sh" "$REPO_ROOT/hooks/status-line.cmd" "$STAGE/
 chmod 0755 "$STAGE/hooks/status-line.sh"
 cp "$REPO_ROOT/dist/agy-codex-hud.js" "$STAGE/dist/"
 cp "$REPO_ROOT/docs/hud-preview.png" "$STAGE/docs/"
+cp "$REPO_ROOT/skills/hud-theme/SKILL.md" "$STAGE/skills/hud-theme/"
 
 tar -C "$STAGE_PARENT" -czf "$OUT_DIR/$PKG_NAME.tar.gz" "$PKG_NAME"
 

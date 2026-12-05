@@ -522,11 +522,10 @@ function singleLineUsage(config, theme, quota, barWidth, compactReset) {
   const singleTag = quota.windows.length === 1 ? windowTag(quota.windows[0].label) : "Usage";
   return formatWin(singleTag || "Usage", quota.usagePct, quota.reset);
 }
-function renderThemeGallery(activeConfig) {
-  const activeName = resolveThemeName(activeConfig);
+function renderThemePreviewLine(activeConfig, themeName, width) {
   const samplePayload = {
     cwd: "~/project/cgat",
-    terminal_width: 180,
+    terminal_width: width || 175,
     plan_tier: "Pro",
     cycle_mode: "auto",
     sandbox: { enabled: false },
@@ -539,19 +538,132 @@ function renderThemeGallery(activeConfig) {
       "gemini-weekly": { remaining_fraction: 0.35, reset_in_seconds: 507600 }
     }
   };
+  const cfg = { ...activeConfig, multiline: false, color: true, theme: themeName };
+  const prevEnv = process.env.AGY_HUD_THEME;
+  delete process.env.AGY_HUD_THEME;
+  const preview = render(samplePayload, { config: cfg, quota: null, gitBranch: "master" });
+  if (prevEnv !== void 0) process.env.AGY_HUD_THEME = prevEnv;
+  return preview;
+}
+function renderThemeGallery(activeConfig) {
+  const activeName = resolveThemeName(activeConfig);
+  const cols = Math.max(80, (process.stdout?.columns || 160) - 18);
   const lines = [`agy-codex-hud themes (active: ${activeName})`, ""];
   for (const name of HUD_THEME_NAMES) {
     const marker = name === activeName ? "*" : " ";
-    const cfg = { ...activeConfig, multiline: false, color: true, theme: name };
-    const prevEnv = process.env.AGY_HUD_THEME;
-    delete process.env.AGY_HUD_THEME;
-    const preview = render(samplePayload, { config: cfg, quota: null, gitBranch: "master" });
-    if (prevEnv !== void 0) process.env.AGY_HUD_THEME = prevEnv;
+    const preview = renderThemePreviewLine(activeConfig, name, cols);
     lines.push(`${marker} ${name.padEnd(12)} ${preview}`);
   }
   lines.push("");
-  lines.push('Set in ~/.config/agy-codex-hud/config.json: { "theme": "<name>" }');
+  lines.push('Quick switch: node <plugin>/dist/agy-codex-hud.js theme  (or set-theme <name>)');
   return lines.join("\\n");
+}
+function saveThemeConfig(themeName) {
+  const normalized = String(themeName || "").trim().toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(HUD_THEMES, normalized)) {
+    throw new Error(`Unknown theme "${themeName}". Supported: ${HUD_THEME_NAMES.join(", ")}`);
+  }
+  const target = (process.env.AGY_HUD_CONFIG || "").trim() || userConfigPath();
+  if (!target) {
+    throw new Error("Could not resolve config file path for agy-codex-hud");
+  }
+  let obj = {};
+  try {
+    const raw = import_node_fs5.default.readFileSync(target, "utf8");
+    const parsed = JSON.parse(stripBom(raw));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      obj = parsed;
+    }
+  } catch {
+  }
+  obj.theme = normalized;
+  import_node_fs5.default.mkdirSync(import_node_path4.default.dirname(target), { recursive: true });
+  import_node_fs5.default.writeFileSync(target, `${JSON.stringify(obj, null, 2)}\\n`, "utf8");
+  return { theme: normalized, path: target };
+}
+function runInteractiveThemePicker(activeConfig, stdout, stderr) {
+  const activeName = resolveThemeName(activeConfig);
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    stdout(`${renderThemeGallery(activeConfig)}\\n`);
+    return Promise.resolve(0);
+  }
+  let idx = Math.max(0, HUD_THEME_NAMES.indexOf(activeName));
+  let renderedLines = 0;
+  const draw = () => {
+    const cols = Math.max(80, (process.stdout.columns || 160) - 22);
+    const lines = [
+      `\\x1B[1magy-codex-hud theme picker\\x1B[0m \\x1B[90m(↑/↓ or j/k to move, Enter to apply, Esc/q to cancel)\\x1B[0m`,
+      ""
+    ];
+    for (let i = 0; i < HUD_THEME_NAMES.length; i++) {
+      const name = HUD_THEME_NAMES[i];
+      const isSel = i === idx;
+      const isAct = name === activeName;
+      const pointer = isSel ? "\\x1B[38;2;240;140;48m\\u276F\\x1B[0m" : " ";
+      const label = isSel ? `\\x1B[1m${name.padEnd(11)}\\x1B[0m` : name.padEnd(11);
+      const badge = isAct ? "\\x1B[90m*\\x1B[0m" : " ";
+      const preview = renderThemePreviewLine(activeConfig, name, cols);
+      lines.push(`${pointer} ${badge} ${label} ${preview}`);
+    }
+    if (renderedLines > 0) {
+      stdout(`\\x1B[${renderedLines}A\\r`);
+    }
+    for (const line of lines) {
+      stdout(`\\x1B[2K${line}\\n`);
+    }
+    renderedLines = lines.length;
+  };
+  return new Promise((resolve) => {
+    const cleanup = () => {
+      try {
+        process.stdin.setRawMode(false);
+      } catch {
+      }
+      process.stdin.pause();
+      process.stdin.removeListener("data", onData);
+      stdout("\\x1B[?25h");
+    };
+    const onData = (buf) => {
+      const s = buf.toString("utf8");
+      if (s === "\\x03" || s === "q" || s === "Q" || s === "\\x1B") {
+        cleanup();
+        stdout("Cancelled.\\n");
+        resolve(0);
+        return;
+      }
+      if (s === "\\x1B[A" || s === "k" || s === "K") {
+        idx = (idx - 1 + HUD_THEME_NAMES.length) % HUD_THEME_NAMES.length;
+        draw();
+        return;
+      }
+      if (s === "\\x1B[B" || s === "j" || s === "J") {
+        idx = (idx + 1) % HUD_THEME_NAMES.length;
+        draw();
+        return;
+      }
+      if (s === "\\r" || s === "\\n") {
+        const chosen = HUD_THEME_NAMES[idx];
+        cleanup();
+        try {
+          const saved = saveThemeConfig(chosen);
+          stdout(`Theme set to \\x1B[1m${saved.theme}\\x1B[0m (${saved.path})\\n`);
+          stdout(`${renderThemePreviewLine({ ...activeConfig, theme: saved.theme }, saved.theme, process.stdout.columns || 160)}\\n`);
+          resolve(0);
+        } catch (err) {
+          stderr(`${err?.message || err}\\n`);
+          resolve(1);
+        }
+      }
+    };
+    stdout("\\x1B[?25l");
+    try {
+      process.stdin.setRawMode(true);
+    } catch {
+    }
+    process.stdin.resume();
+    process.stdin.on("data", onData);
+    draw();
+  });
 }
 function renderSingleLine(payload, config, width, _modelSegment, ctxPct, quota, branch2, stateLabel) {
   const theme = getTheme(config);
@@ -624,15 +736,49 @@ NEW_VERSION_BRANCH = '''  if (command === "version" || command === "--version" |
 `);
     return 0;
   }
-  if (command === "themes" || command === "theme") {
+  if (command === "themes") {
     const cfg = loadFromPaths(configPaths());
     stdout(`${renderThemeGallery(cfg)}
 `);
     return 0;
+  }
+  if (command === "set-theme") {
+    const targetTheme = args[1] ?? "";
+    try {
+      const saved = saveThemeConfig(targetTheme);
+      const cfg = loadFromPaths(configPaths());
+      stdout(`Theme set to ${saved.theme} (${saved.path})
+`);
+      stdout(`${renderThemePreviewLine(cfg, saved.theme, process.stdout?.columns || 160)}
+`);
+      return 0;
+    } catch (err) {
+      stderr(`${err?.message || err}
+`);
+      return 1;
+    }
+  }
+  if (command === "theme") {
+    const cfg = loadFromPaths(configPaths());
+    if (args[1]) {
+      try {
+        const saved = saveThemeConfig(args[1]);
+        stdout(`Theme set to ${saved.theme} (${saved.path})
+`);
+        stdout(`${renderThemePreviewLine(cfg, saved.theme, process.stdout?.columns || 160)}
+`);
+        return 0;
+      } catch (err) {
+        stderr(`${err?.message || err}
+`);
+        return 1;
+      }
+    }
+    return await runInteractiveThemePicker(cfg, stdout, stderr);
   }'''
 
 EXACT_REBRANDS = [
-    ("version", 'var version = "0.1.19";', 'var version = "0.2.0";'),
+    ("version", 'var version = "0.1.19";', 'var version = "0.3.0";'),
     ("probe symbol", 'Symbol("agy-hud.probeAuthRejected")', 'Symbol("agy-codex-hud.probeAuthRejected")'),
     ("scratch prefix", 'var scratchPrefix = "agy-hud-usage-";', 'var scratchPrefix = "agy-codex-hud-usage-";'),
     ("plugin list lookup", 'item?.name === "agy-hud"', 'item?.name === "agy-codex-hud"'),
@@ -646,7 +792,7 @@ EXACT_REBRANDS = [
     ("home config path", 'join(home, ".config", "agy-hud", "config.json")', 'join(home, ".config", "agy-codex-hud", "config.json")'),
     ("xdg cache path", 'join(xdg, "agy-hud", "quota_cache.json")', 'join(xdg, "agy-codex-hud", "quota_cache.json")'),
     ("home cache path", 'join(home, ".cache", "agy-hud", "quota_cache.json")', 'join(home, ".cache", "agy-codex-hud", "quota_cache.json")'),
-    ("cli usage line", 'usage: agy-hud [statusline|quota refresh|doctor [--json]|version]', 'usage: agy-codex-hud [statusline|themes|quota refresh|doctor [--json]|version]'),
+    ("cli usage line", 'usage: agy-hud [statusline|quota refresh|doctor [--json]|version]', 'usage: agy-codex-hud [statusline|theme [<name>]|themes|set-theme <name>|quota refresh|doctor [--json]|version]'),
 ]
 
 MULTI_REBRANDS = [

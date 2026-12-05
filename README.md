@@ -82,11 +82,18 @@ Works out of the box without any config file. To customize, create `~/.config/ag
 }
 ```
 
-### Color Themes
+### Color Themes & Quick Switching
 
-Preview all 7 built-in themes live in your terminal:
+**Option 1 — Inside `agy` via `/hud-theme` (Bundled Skill):**
+Type `/hud-theme` in your `agy` prompt to open an interactive `↑`/`↓` + `Enter` theme selector, or switch directly with `/hud-theme nord`.
 
+**Option 2 — Zero-latency interactive terminal picker (`↑`/`↓` + `Enter`):**
 ```sh
+node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js theme
+```
+Or set directly / print the static preview gallery:
+```sh
+node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js set-theme catppuccin
 node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js themes
 ```
 

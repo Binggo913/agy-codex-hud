@@ -85,11 +85,18 @@ agy plugin install .\agy-codex-hud
 }
 ```
 
-### 预设配色主题
+### 预设配色主题与快捷切换
 
-在终端直接预览全部 7 套主题的实时真彩色效果：
+**方式 1 — 在 `agy` 内直接输入 `/hud-theme`（内置插件 Skill）：**
+输入 `/hud-theme` 回车即可弹出原生 `↑`/`↓` + `Enter` 主题选择菜单；已知主题名也可一步直切，如 `/hud-theme nord`。
 
+**方式 2 — 零延迟纯终端真彩交互选择器（`↑`/`↓` + `Enter`，0 token）：**
 ```sh
+node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js theme
+```
+也可直接指定切换或静态预览全部主题：
+```sh
+node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js set-theme catppuccin
 node ~/.gemini/config/plugins/agy-codex-hud/dist/agy-codex-hud.js themes
 ```
 
