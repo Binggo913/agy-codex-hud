@@ -1352,6 +1352,13 @@ function renderThemeGallery(activeConfig) {
 }
 function resolveRequestedTheme(rawArg, activeConfig) {
   const normalized = String(rawArg || "").trim().toLowerCase();
+  if (/^[1-9][0-9]*$/.test(normalized)) {
+    const num = Number.parseInt(normalized, 10);
+    if (num >= 1 && num <= HUD_THEME_NAMES.length) {
+      return HUD_THEME_NAMES[num - 1];
+    }
+    return normalized;
+  }
   if (normalized === "n" || normalized === "next") {
     const cur = resolveThemeName(activeConfig);
     const curIdx = Math.max(0, HUD_THEME_NAMES.indexOf(cur));
@@ -1367,7 +1374,7 @@ function resolveRequestedTheme(rawArg, activeConfig) {
 function saveThemeConfig(themeName, activeConfig) {
   const normalized = resolveRequestedTheme(themeName, activeConfig ?? loadFromPaths(configPaths()));
   if (!Object.prototype.hasOwnProperty.call(HUD_THEMES, normalized)) {
-    throw new Error(`Unknown theme "${themeName}". Supported: n, p, ${HUD_THEME_NAMES.join(", ")}`);
+    throw new Error(`Unknown theme "${themeName}". Supported: 1-${HUD_THEME_NAMES.length}, n, p, ${HUD_THEME_NAMES.join(", ")}`);
   }
   const target = (process.env.AGY_HUD_CONFIG || "").trim() || userConfigPath();
   if (!target) {
@@ -1388,7 +1395,19 @@ function saveThemeConfig(themeName, activeConfig) {
   return { theme: normalized, path: target };
 }
 function formatThemeRing(activeTheme) {
-  return HUD_THEME_NAMES.map((name) => name === activeTheme ? `[${name}]` : name).join(" | ");
+  return HUD_THEME_NAMES.map((name, i) => name === activeTheme ? `[${i + 1}:${name}]` : `${i + 1}:${name}`).join("  ");
+}
+function hookTerminateWithMessage(msg) {
+  return JSON.stringify({
+    injectSteps: [
+      {
+        errorMessage: {
+          userMessage: msg
+        }
+      }
+    ],
+    terminationBehavior: "terminate"
+  });
 }
 function handlePreInvocationHook(rawStdin) {
   if (!rawStdin || rawStdin.trim() === "") return "{}";
@@ -1403,41 +1422,18 @@ function handlePreInvocationHook(rawStdin) {
   if (!match) {
     return "{}";
   }
-  const arg = (match[1] || "n").toLowerCase();
+  const arg = (match[1] || "ls").toLowerCase();
   const cfg = loadFromPaths(configPaths());
   const prevTheme = resolveThemeName(cfg);
   if (arg === "ls" || arg === "list" || arg === "?") {
-    const msg = `HUD themes: ${formatThemeRing(prevTheme)} — run /hud-theme (next), /hud-theme p (prev), or /hud-theme <name>`;
-    return JSON.stringify({
-      injectSteps: [{ systemMessage: { systemMessage: msg } }],
-      terminationBehavior: "terminate"
-    });
+    return hookTerminateWithMessage(`HUD 主题列表：${formatThemeRing(prevTheme)}  — 输入 /hud-theme 1~${HUD_THEME_NAMES.length} 或 /hud-theme n 切换`);
   }
   try {
     const saved = saveThemeConfig(arg, cfg);
-    const msg = `HUD theme: ${prevTheme} -> ${saved.theme} | ${formatThemeRing(saved.theme)}`;
-    return JSON.stringify({
-      injectSteps: [
-        {
-          systemMessage: {
-            systemMessage: msg
-          }
-        }
-      ],
-      terminationBehavior: "terminate"
-    });
+    const num = HUD_THEME_NAMES.indexOf(saved.theme) + 1;
+    return hookTerminateWithMessage(`HUD 主题已切换：${prevTheme} → [${num}:${saved.theme}]  (${formatThemeRing(saved.theme)})`);
   } catch (err) {
-    const msg = `${err?.message || err} — Usage: /hud-theme (next) | /hud-theme p (prev) | /hud-theme <${HUD_THEME_NAMES.join("|")}>`;
-    return JSON.stringify({
-      injectSteps: [
-        {
-          systemMessage: {
-            systemMessage: msg
-          }
-        }
-      ],
-      terminationBehavior: "terminate"
-    });
+    return hookTerminateWithMessage(`${err?.message || err}  |  ${formatThemeRing(prevTheme)}`);
   }
 }
 function runInteractiveThemePicker(activeConfig, stdout, stderr) {
@@ -2392,7 +2388,7 @@ function nerdFontLines(report) {
 }
 
 // src/main.ts
-var version = "0.3.3";
+var version = "0.3.4";
 var sameFrameRefreshBudgetMs = 2e3;
 var stdinTimeoutMs = 1e3;
 var consumedQuotaRefreshMs = 15 * 1e3;

@@ -85,9 +85,9 @@ Works out of the box without any config file. To customize, create `~/.config/ag
 ### Color Themes & Quick Switching
 
 **Option 1 — Instant 0-token switch inside `agy` (`PreInvocation` hook):**
-- `/agy-codex-hud:hud-theme` or `/agy-codex-hud:hud-theme n` (or `/hud-theme` if linked globally) — cycles to the next theme locally with **0 model thinking / 0 tokens** (`p` for previous).
-- `/agy-codex-hud:hud-theme nord` — switches directly to any named theme locally with **0 model thinking**.
-- `/agy-codex-hud:hud-theme ls` — lists all 7 themes and highlights the active one with **0 model thinking**.
+- `/agy-codex-hud:hud-theme` (or `/hud-theme` if linked globally) — prints the numbered theme list (`1:codex` .. `7:light`) with **0 model thinking / 0 tokens**.
+- `/agy-codex-hud:hud-theme 1` .. `7` — jumps directly to theme #1–#7 locally with **0 model thinking** (`1:codex`, `2:catppuccin`, `3:tokyo-night`, `4:nord`, `5:gruvbox`, `6:mono`, `7:light`).
+- `/agy-codex-hud:hud-theme n` / `p` / `<name>` — cycles next/previous or switches by name with **0 model thinking**.
 
 **Option 2 — Zero-latency interactive terminal picker (`↑`/`↓` + `Enter`):**
 ```sh
