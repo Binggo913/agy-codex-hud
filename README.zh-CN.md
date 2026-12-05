@@ -88,9 +88,9 @@ agy plugin install .\agy-codex-hud
 ### 预设配色主题与快捷切换
 
 **方式 1 — 在 `agy` 内 0 思考秒切（内置 `PreInvocation` Hook）：**
-- `/agy-codex-hud:hud-theme n`（全局软链后可用 `/hud-theme n`）— **本地循环切换下一套配色，不经过模型、0 思考、0 token**（`p` 切上一套）。
+- `/agy-codex-hud:hud-theme` 或 `/agy-codex-hud:hud-theme n`（全局软链后可用 `/hud-theme`）— **本地循环切换下一套配色，不经过模型、0 思考、0 token**（`p` 切上一套），同时显示全部 7 套主题列表。
 - `/agy-codex-hud:hud-theme nord` — **本地直接切换指定配色，0 思考秒生效**。
-- `/agy-codex-hud:hud-theme`（不带参数）— 走内置 Skill 弹出原生 `↑`/`↓` + `Enter` 主题选择菜单。
+- `/agy-codex-hud:hud-theme ls` — 仅列出全部 7 套主题与当前项，同样 0 思考。
 
 **方式 2 — 零延迟纯终端真彩交互选择器（`↑`/`↓` + `Enter`，0 token）：**
 ```sh

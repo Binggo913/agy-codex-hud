@@ -1387,6 +1387,9 @@ function saveThemeConfig(themeName, activeConfig) {
   import_node_fs5.default.writeFileSync(target, `${JSON.stringify(obj, null, 2)}\n`, "utf8");
   return { theme: normalized, path: target };
 }
+function formatThemeRing(activeTheme) {
+  return HUD_THEME_NAMES.map((name) => name === activeTheme ? `[${name}]` : name).join(" | ");
+}
 function handlePreInvocationHook(rawStdin) {
   if (!rawStdin || rawStdin.trim() === "") return "{}";
   let payload;
@@ -1396,17 +1399,23 @@ function handlePreInvocationHook(rawStdin) {
     return "{}";
   }
   const userInput = typeof payload?.lastUserInput === "string" ? payload.lastUserInput.trim() : "";
-  const match = userInput.match(/^\/(?:agy-codex-hud:)?hud-theme(?:\s+([a-z0-9-]+))?\s*$/i);
-  if (!match || !match[1]) {
+  const match = userInput.match(/^\/(?:agy-codex-hud:)?hud-theme(?:\s+([a-z0-9-?]+))?\s*$/i);
+  if (!match) {
     return "{}";
   }
-  const arg = match[1].toLowerCase();
+  const arg = (match[1] || "n").toLowerCase();
   const cfg = loadFromPaths(configPaths());
   const prevTheme = resolveThemeName(cfg);
+  if (arg === "ls" || arg === "list" || arg === "?") {
+    const msg = `HUD themes: ${formatThemeRing(prevTheme)} — run /hud-theme (next), /hud-theme p (prev), or /hud-theme <name>`;
+    return JSON.stringify({
+      injectSteps: [{ systemMessage: { systemMessage: msg } }],
+      terminationBehavior: "terminate"
+    });
+  }
   try {
     const saved = saveThemeConfig(arg, cfg);
-    const shortPath = saved.path.startsWith(import_node_os2.default.homedir() + "/") ? `~${saved.path.slice(import_node_os2.default.homedir().length)}` : saved.path;
-    const msg = `HUD theme switched: ${prevTheme} -> ${saved.theme} (${shortPath})`;
+    const msg = `HUD theme: ${prevTheme} -> ${saved.theme} | ${formatThemeRing(saved.theme)}`;
     return JSON.stringify({
       injectSteps: [
         {
@@ -1418,7 +1427,7 @@ function handlePreInvocationHook(rawStdin) {
       terminationBehavior: "terminate"
     });
   } catch (err) {
-    const msg = `${err?.message || err} — Usage: /hud-theme n | /hud-theme <${HUD_THEME_NAMES.join("|")}>`;
+    const msg = `${err?.message || err} — Usage: /hud-theme (next) | /hud-theme p (prev) | /hud-theme <${HUD_THEME_NAMES.join("|")}>`;
     return JSON.stringify({
       injectSteps: [
         {
@@ -2383,7 +2392,7 @@ function nerdFontLines(report) {
 }
 
 // src/main.ts
-var version = "0.3.2";
+var version = "0.3.3";
 var sameFrameRefreshBudgetMs = 2e3;
 var stdinTimeoutMs = 1e3;
 var consumedQuotaRefreshMs = 15 * 1e3;
