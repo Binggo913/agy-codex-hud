@@ -2388,7 +2388,7 @@ function nerdFontLines(report) {
 }
 
 // src/main.ts
-var version = "0.3.4";
+var version = "0.3.5";
 var sameFrameRefreshBudgetMs = 2e3;
 var stdinTimeoutMs = 1e3;
 var consumedQuotaRefreshMs = 15 * 1e3;

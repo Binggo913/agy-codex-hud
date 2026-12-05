@@ -847,7 +847,7 @@ NEW_VERSION_BRANCH = '''  if (command === "version" || command === "--version" |
   }'''
 
 EXACT_REBRANDS = [
-    ("version", 'var version = "0.1.19";', 'var version = "0.3.4";'),
+    ("version", 'var version = "0.1.19";', 'var version = "0.3.5";'),
     ("probe symbol", 'Symbol("agy-hud.probeAuthRejected")', 'Symbol("agy-codex-hud.probeAuthRejected")'),
     ("scratch prefix", 'var scratchPrefix = "agy-hud-usage-";', 'var scratchPrefix = "agy-codex-hud-usage-";'),
     ("plugin list lookup", 'item?.name === "agy-hud"', 'item?.name === "agy-codex-hud"'),
